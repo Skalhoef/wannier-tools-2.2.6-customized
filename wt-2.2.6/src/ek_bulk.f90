@@ -14,6 +14,11 @@ subroutine ek_bulk_line
    implicit none
 
    integer :: ik, il, ig, io, i, j, knv3, ierr
+
+   ! Sebbe addition
+
+   integer :: ib
+
    real(dp) :: emin,  emax,  k(3)
    character*40 :: filename
 
@@ -1032,11 +1037,17 @@ subroutine ek_bulk_cube
    real(dp), allocatable :: eigv(:,:)
    real(dp), allocatable :: eigv_mpi(:,:)
 
-   nband_min= Numoccupied- 1
-   nband_max= Numoccupied+ 2
+   ! Legacy-Code
+   ! nband_min= Numoccupied- 1
+   ! nband_max= Numoccupied+ 2
+
+   ! Sebbe Test
+   nband_min= 1
+   nband_max= Num_wann
+
    if (nband_min< 1) nband_min= 1
    if (nband_max> Num_wann) nband_max= Num_wann
-   nband_store= nband_max- nband_min+ 1
+   nband_store= nband_max - nband_min+ 1
 
    knv3= Nk1*Nk2*Nk3
    allocate(W(Num_wann))
@@ -1105,8 +1116,18 @@ subroutine ek_bulk_cube
      if (cpuid==0)then
         open(unit=outfileindex, file='bulkek_cube.txt')
         write(outfileindex, '(3(a6, i6))')'# Nk1:', Nk1, ' Nk2:', Nk2, ' Nk3:', Nk3 
-        write(outfileindex, '(1000a19)')'# kx', 'ky', 'kz', 'k1', 'k2', 'k3', &
-           'E(Numoccupied-1)', 'E(Numoccupied)' , 'E(Numoccupied+1)', 'E(Numoccupied+2)'
+        
+        
+        ! write(outfileindex, '(1000a19)')'# kx', 'ky', 'kz', 'k1', 'k2', 'k3', &
+        !    'E(Numoccupied-1)', 'E(Numoccupied)' , 'E(Numoccupied+1)', 'E(Numoccupied+2)'
+        
+        ! Sebbe additions
+        write(outfileindex, '(6a19)', advance='no')'# kx', 'ky', 'kz', 'k1', 'k2', 'k3'
+do ib = nband_min, nband_max
+   write(outfileindex, '(a19)', advance='no') 'E(band'//trim(adjustl(int2str(ib)))//')'
+enddo
+write(outfileindex, *)
+         
         do ik=1, knv3
            write(outfileindex, '(1000f19.9)')kxyz(:, ik)*Angstrom2atomic, &
               kabc(:, ik), eigv_mpi(:, ik)  
@@ -1121,6 +1142,18 @@ subroutine ek_bulk_cube
      deallocate( eigv_mpi)
 
    return
+
+   contains
+
+    function int2str(i) result(str)
+        implicit none
+        integer, intent(in) :: i
+        character(len=20) :: str
+
+        write(str, '(I0)') i
+        str = adjustl(str)
+    end function int2str
+
 end subroutine ek_bulk_cube
 
 
