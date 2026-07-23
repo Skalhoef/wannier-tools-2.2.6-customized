@@ -1,2 +1,1 @@
-# wannier-tools-2.2.6-customized
-Managing different versions of Wannier-Tools
+# Original Version of wt-2.2.6 as main branch. See the other branch for my modifications.
